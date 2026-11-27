@@ -1,259 +1,350 @@
+
+/* Variáveis de cores para o tema claro (lousa verde clássica) */
 :root {
-  --bg: #f1f5f9;
-  --panel: #ffffff;
-  --panel-2: #f8fafc;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --brand: #2563eb;
-  --brand-ink: #ffffff;
-  --accent: #f59e0b;
-  --correct: #16a34a;
-  --shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+  --cor-fundo-pagina: #d8cbb8;
+  --cor-lousa: #1e4d3b;
+  --cor-lousa-borda: #7c4d2b;
+  --cor-giz: #f7f7f2;
+  --cor-giz-suave: #cfe3d8;
+  --cor-destaque: #ffd166;
+  --cor-acerto: #52b788;
+  --cor-erro: #ef6f6c;
+  --cor-botao: #2a664f;
+  --cor-botao-hover: #357d61;
+  --cor-caixa: rgba(0, 0, 0, 0.22);
 }
 
-[data-theme="dark"] {
-  --bg: #0b1120;
-  --panel: #111827;
-  --panel-2: #0f172a;
-  --ink: #f8fafc;
-  --muted: #94a3b8;
-  --line: #1f2937;
-  --brand: #3b82f6;
-  --brand-ink: #ffffff;
-  --accent: #fbbf24;
-  --correct: #22c55e;
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+/* Variáveis de cores para o tema escuro (quadro negro moderno) */
+body.tema-escuro {
+  --cor-fundo-pagina: #121417;
+  --cor-lousa: #1f2428;
+  --cor-lousa-borda: #3b4248;
+  --cor-giz: #f0f4f8;
+  --cor-giz-suave: #b0bec5;
+  --cor-destaque: #ffd166;
+  --cor-acerto: #4caf50;
+  --cor-erro: #e57373;
+  --cor-botao: #2c333a;
+  --cor-botao-hover: #3a434c;
+  --cor-caixa: rgba(255, 255, 255, 0.06);
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.app {
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: clamp(14px, 3vw, 26px);
-}
-
-.top {
+  font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+  background-color: var(--cor-fundo-pagina);
+  color: var(--cor-giz);
+  min-height: 100vh;
   display: flex;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  transition: background-color 0.25s ease;
+}
+
+/* Moldura de madeira da lousa escolar */
+.quadro-escolar {
+  width: 100%;
+  max-width: 880px;
+  background-color: var(--cor-lousa);
+  border: 10px solid var(--cor-lousa-borda);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Cabeçalho */
+.topo {
+  display: flex;
   justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.25);
+  padding-bottom: 12px;
+}
+
+.info-jogo {
+  display: flex;
   gap: 12px;
-  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
-.kicker {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
+.etiqueta {
+  background-color: var(--cor-caixa);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1rem;
 }
 
-h1 {
-  margin: 4px 0 0;
-  font-size: clamp(22px, 4.6vw, 30px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.etiqueta.moedas {
+  color: var(--cor-destaque);
 }
 
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.btn {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 13px;
-  font-weight: 700;
+/* Botões com tamanho mínimo acessível de 44x44 pixels */
+button {
   font-family: inherit;
   cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  color: var(--cor-giz);
+  background-color: var(--cor-botao);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 1rem;
+  font-weight: bold;
+  transition: transform 0.1s ease, background-color 0.2s ease;
 }
 
-.btn:hover {
-  border-color: var(--brand);
+button:hover:not(:disabled) {
+  background-color: var(--cor-botao-hover);
 }
 
-.btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink);
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
-.btn.full {
-  width: 100%;
-  margin-top: 16px;
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.hud {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
+.botao-icone {
+  font-size: 1.2rem;
+  padding: 8px 12px;
 }
 
-.pill {
-  display: inline-flex;
-  gap: 4px;
+.botao-principal {
+  background-color: var(--cor-destaque);
+  color: #1b2620;
+  border-color: #e6b84c;
+  font-size: 1.05rem;
+  align-self: center;
+}
+
+.botao-principal:hover:not(:disabled) {
+  background-color: #ffe08a;
+}
+
+.botao-secundario {
+  font-size: 0.9rem;
+  padding: 8px 12px;
+}
+
+/* Área principal do jogo */
+.area-jogo {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 18px;
   align-items: center;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 6px 11px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
-.pill strong {
-  color: var(--ink);
-}
-
-.board {
-  position: relative;
-  height: min(58vh, 420px);
-  min-height: 300px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-}
-
-.start-hint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.target {
-  position: absolute;
-  width: 64px;
-  height: 64px;
-  border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #ffffff 0 18%, var(--accent) 19% 40%, #ffffff 41% 52%, var(--brand) 53% 100%);
-  box-shadow: 0 6px 16px rgb(37 99 235 / 0.35);
-  cursor: pointer;
-  animation: pop 0.18s ease;
-}
-
-.target:active {
-  transform: scale(0.94);
-}
-
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.bottom {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
+.painel-visual {
+  background-color: var(--cor-caixa);
+  border-radius: 10px;
+  padding: 12px;
   text-align: center;
 }
 
-code {
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+.desenho-forca {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgb(2 6 23 / 0.55);
-  backdrop-filter: blur(6px);
+.traco-giz {
+  stroke: var(--cor-giz);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
-.overlay[hidden] {
-  display: none;
+.parte-boneco {
+  stroke: var(--cor-destaque);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-.modal {
-  width: min(360px, 100%);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px;
+.parte-boneco.visivel {
+  opacity: 1;
+}
+
+.contador-chances {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  color: var(--cor-giz-suave);
+}
+
+/* Painel das dicas e da palavra */
+.painel-desafio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.caixa-dicas {
+  background-color: var(--cor-caixa);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.cabecalho-dicas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.lista-dicas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.98rem;
+  color: var(--cor-giz-suave);
+}
+
+.lista-dicas li::before {
+  content: "💡 ";
+}
+
+/* Letras da palavra na lousa */
+.palavra-secreta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.espaco-letra {
+  width: 38px;
+  height: 46px;
+  border-bottom: 4px solid var(--cor-giz);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.65rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* Feedback de acerto ou erro */
+.mensagem-feedback {
+  background-color: var(--cor-caixa);
+  border-left: 5px solid var(--cor-destaque);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.mensagem-feedback.acerto {
+  border-left-color: var(--cor-acerto);
+}
+
+.mensagem-feedback.erro {
+  border-left-color: var(--cor-erro);
+}
+
+/* Teclado virtual */
+.teclado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tecla {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.tecla.certa {
+  background-color: var(--cor-acerto);
+  border-color: var(--cor-acerto);
+  color: #102a1d;
+  opacity: 1;
+}
+
+.tecla.errada {
+  background-color: var(--cor-erro);
+  border-color: var(--cor-erro);
+  color: #2b0f0e;
+  opacity: 0.65;
+}
+
+/* Tela final */
+.tela-final {
   text-align: center;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 0;
 }
 
-.modal-icon {
-  font-size: 40px;
+.resumo-final {
+  font-size: 1.15rem;
+  color: var(--cor-destaque);
 }
 
-.modal h2 {
-  margin: 8px 0 0;
-  font-size: 22px;
+.lista-palavras-aprendidas {
+  text-align: left;
+  background-color: var(--cor-caixa);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.95rem;
 }
 
-.modal p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+.escondido {
+  display: none !important;
 }
 
-@media (min-width: 700px) {
-  html.is-fullscreen .app,
-  html.is-standalone .app {
-    width: min(1000px, 100%);
+/* Adaptação para telas de celular */
+@media (max-width: 650px) {
+  .area-jogo {
+    grid-template-columns: 1fr;
   }
 
-  html.is-fullscreen .board,
-  html.is-standalone .board {
-    height: min(68vh, 560px);
+  .desenho-forca {
+    max-width: 140px;
+  }
+
+  .espaco-letra {
+    width: 30px;
+    height: 40px;
+    font-size: 1.35rem;
+  }
+
+  .tecla {
+    width: 44px;
+    height: 44px;
   }
 }
 
+/* Respeito à preferência do sistema por menos animação */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+  * {
+    transition: none !important;
+    animation: none !important;
   }
 }

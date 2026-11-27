@@ -1,48 +1,105 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forca na Lousa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="quadro-escolar" id="app">
+    <!-- Cabeçalho com rodada, moedas e botão de tema -->
+    <header class="cabecalho">
+      <div class="info-status">
+        <span class="etiqueta" id="texto-rodada">Rodada 1/5</span>
+        <span class="etiqueta moedas" id="texto-moedas" aria-live="polite">🪙 0 moedas</span>
       </div>
-    </div>
+      <div class="controles-topo">
+        <button type="button" class="btn-icone" id="btn-tema" aria-label="Alternar tema claro e escuro" title="Mudar tema">
+          🌓
+        </button>
+      </div>
+    </header>
 
-    <script src="game.js"></script>
-  </body>
+    <!-- Tela Inicial -->
+    <section class="tela" id="tela-inicio">
+      <h1 class="titulo-giz">Forca na Lousa</h1>
+      <p class="subtitulo">Descubra 5 palavras difíceis da Língua Portuguesa antes que o bonequinho fique completo no quadro!</p>
+      <ul class="regras-rapidas">
+        <li>💡 Você tem até <strong>3 dicas</strong> em cada rodada.</li>
+        <li>🪙 Cada palavra descoberta vale <strong>moedas</strong> (quanto menos erros, mais moedas!).</li>
+        <li>✏️ 6 erros completam o bonequinho na lousa.</li>
+      </ul>
+      <button type="button" class="btn-principal" id="btn-iniciar">Começar Aula</button>
+    </section>
+
+    <!-- Tela Principal do Jogo -->
+    <section class="tela escondido" id="tela-jogo">
+      <div class="area-central">
+        <!-- Desenho da forca e do bonequinho em SVG -->
+        <div class="caixa-desenho">
+          <svg viewBox="0 0 180 200" class="svg-lousa" role="img" aria-label="Desenho da forca na lousa">
+            <!-- Estrutura da forca (sempre visível) -->
+            <line x1="20" y1="185" x2="110" y2="185" class="traco-giz" />
+            <line x1="45" y1="185" x2="45" y2="20" class="traco-giz" />
+            <line x1="45" y1="20" x2="120" y2="20" class="traco-giz" />
+            <line x1="120" y1="20" x2="120" y2="42" class="traco-giz" />
+            
+            <!-- Partes do bonequinho (aparecem conforme os erros) -->
+            <!-- 1. Cabeça -->
+            <circle cx="120" cy="60" r="18" class="traco-boneco parte-boneco escondido" id="parte-1" />
+            <!-- 2. Tronco -->
+            <line x1="120" y1="78" x2="120" y2="130" class="traco-boneco parte-boneco escondido" id="parte-2" />
+            <!-- 3. Braço esquerdo -->
+            <line x1="120" y1="92" x2="95" y2="115" class="traco-boneco parte-boneco escondido" id="parte-3" />
+            <!-- 4. Braço direito -->
+            <line x1="120" y1="92" x2="145" y2="115" class="traco-boneco parte-boneco escondido" id="parte-4" />
+            <!-- 5. Perna esquerda -->
+            <line x1="120" y1="130" x2="98" y2="165" class="traco-boneco parte-boneco escondido" id="parte-5" />
+            <!-- 6. Perna direita -->
+            <line x1="120" y1="130" x2="142" y2="165" class="traco-boneco parte-boneco escondido" id="parte-6" />
+          </svg>
+          <p class="contador-erros" id="texto-erros">Erros: 0 de 6</p>
+        </div>
+
+        <!-- Área das dicas e da palavra -->
+        <div class="caixa-desafio">
+          <div class="painel-dicas">
+            <div class="topo-dicas">
+              <span class="titulo-dicas">Dicas da Lousa:</span>
+              <button type="button" class="btn-dica" id="btn-proxima-dica">Pedir Dica (1/3)</button>
+            </div>
+            <ul class="lista-dicas" id="lista-dicas" aria-live="polite"></ul>
+          </div>
+
+          <!-- Espaços das letras da palavra secreta -->
+          <div class="palavra-secreta" id="container-palavra" aria-label="Palavra secreta"></div>
+        </div>
+      </div>
+
+      <!-- Mensagem de explicação ao acertar ou errar -->
+      <div class="feedback-rodada escondido" id="caixa-feedback" aria-live="polite">
+        <p class="feedback-titulo" id="feedback-titulo"></p>
+        <p class="feedback-explicacao" id="feedback-explicacao"></p>
+        <button type="button" class="btn-principal" id="btn-proxima-rodada">Próxima Palavra</button>
+      </div>
+
+      <!-- Teclado virtual na tela -->
+      <div class="teclado" id="teclado" role="group" aria-label="Teclado de letras"></div>
+    </section>
+
+    <!-- Tela Final -->
+    <section class="tela escondido" id="tela-fim">
+      <h2 class="titulo-giz">Fim da Aula!</h2>
+      <p class="resumo-final" id="texto-resumo-final"></p>
+      <div class="placar-final">
+        <span class="destaque-moedas" id="moedas-finais">🪙 0 moedas</span>
+        <span id="acertos-finais">Palavras descobertas: 0 de 5</span>
+      </div>
+      <button type="button" class="btn-principal" id="btn-jogar-novamente">Jogar Novamente</button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
