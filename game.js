@@ -1,217 +1,452 @@
-/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
+/* ==========================================================================
+   FORCA NA LOUSA - Lógica completa do jogo
+   Criado por: Sarabia (9º B) - Disciplina: Português
+   ========================================================================== */
+
 (function () {
   "use strict";
 
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
-  };
+  // Garante um ícone na aba do navegador sem precisar de arquivo externo
+  const linkIcone = document.createElement("link");
+  linkIcone.rel = "icon";
+  linkIcone.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>";
+  document.head.appendChild(linkIcone);
 
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
+  // Lista das 5 rodadas com dificuldade crescente, 3 dicas e explicação
+  const RODADAS = [
+    {
+      palavra: "EXCEÇÃO",
+      dicas: [
+        "Aquilo que foge à regra geral.",
+        "Começa com EX e tem o som de S escrito com Ç.",
+        "Exemplo: 'Hoje abriremos uma _____ e você pode ir.'"
+      ],
+      explicacao: "EXCEÇÃO se escreve com X na primeira sílaba e Ç antes do ÃO. É o contrário de regra."
+    },
+    {
+      palavra: "EFÊMERO",
+      dicas: [
+        "Algo que dura muito pouco tempo e passa rápido.",
+        "É uma palavra proparoxítona (tem acento circunflexo no segundo E).",
+        "O oposto de eterno ou duradouro."
+      ],
+      explicacao: "EFÊMERO significa passageiro, de curta duração. Como é proparoxítona, leva acento circunflexo."
+    },
+    {
+      palavra: "RESILIÊNCIA",
+      dicas: [
+        "Capacidade de se recuperar rápido depois de passar por dificuldades.",
+        "Na física, é a propriedade de um material voltar ao normal após sofrer pressão.",
+        "Termina com -ÊNCIA e leva acento circunflexo no segundo E."
+      ],
+      explicacao: "RESILIÊNCIA é a força para superar problemas e se adaptar às mudanças."
+    },
+    {
+      palavra: "PROCASTINAR",
+      dicas: [
+        "Deixar para fazer depois o que você deveria fazer agora.",
+        "Sinônimo de adiar, enrolar ou empurrar com a barriga.",
+        "Verbo terminado em -AR que começa com PRO."
+      ],
+      explicacao: "PROCASTINAR (ou procrastinar) significa adiar tarefas importantes para outro momento."
+    },
+    {
+      palavra: "IDIOSSINCRASIA",
+      dicas: [
+        "Jeito muito próprio e particular de uma pessoa agir, pensar ou sentir.",
+        "Palavra longa de 14 letras que tem dois 'S' seguidos no meio.",
+        "Começa com IDIO e termina com CRASIA."
+      ],
+      explicacao: "IDIOSSINCRASIA é uma característica única de comportamento ou temperamento de alguém."
+    }
+  ];
 
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
+  // Letras do teclado virtual
+  const ALFABETO = [
+    "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
+    "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+    "U", "V", "W", "X", "Y", "Z", "Ç"
+  ];
 
-  // 2. Avisa o portal que o jogo carregou.
-  window.parent.postMessage({ type: "vrgame:ready" }, "*");
+  // Variáveis de estado do jogo
+  let indiceRodada = 0;
+  let moedas = 0;
+  let errosNaRodada = 0;
+  let dicasMostradas = 1;
+  let letrasTentadas = [];
+  let rodadaEncerrada = false;
+  let tempoInicio = Date.now();
+  let historicoResultados = [];
 
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
+  const MAX_ERROS = 6;
+  const MOEDAS_POR_ACERTO = 20;
+
+  // Referências aos elementos da tela (HTML)
+  const elTextoRodada = document.getElementById("texto-rodada");
+  const elTextoMoedas = document.getElementById("texto-moedas");
+  const elTextoChances = document.getElementById("texto-chances");
+  const elListaDicas = document.getElementById("lista-dicas");
+  const elBotaoDica = document.getElementById("botao-dica");
+  const elContainerPalavra = document.getElementById("container-palavra");
+  const elCaixaFeedback = document.getElementById("caixa-feedback");
+  const elBotaoProxima = document.getElementById("botao-proxima");
+  const elTeclado = document.getElementById("teclado");
+  const elTelaJogo = document.getElementById("tela-jogo");
+  const elAreaTeclado = document.getElementById("area-teclado");
+  const elTelaFinal = document.getElementById("tela-final");
+  const elTextoResumoFinal = document.getElementById("texto-resumo-final");
+  const elListaRevisao = document.getElementById("lista-revisao");
+  const elBotaoTema = document.getElementById("botao-tema");
+  const elBotaoReiniciar = document.getElementById("botao-reiniciar");
+
+  // Função auxiliar para remover acentos (mas manter o Ç diferente do C)
+  function normalizarLetra(letra) {
+    const mapaAcentos = {
+      "Á": "A", "À": "A", "Â": "A", "Ã": "A",
+      "É": "E", "Ê": "E",
+      "Í": "I",
+      "Ó": "O", "Ô": "O", "Õ": "O",
+      "Ú": "U", "Ü": "U"
+    };
+    return mapaAcentos[letra] || letra;
   }
 
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
+  // Envia a altura atual da página para o portal
+  function avisarAlturaPortal() {
+    const altura = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
   }
 
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
+  // Alterna entre tema claro (verde) e escuro
+  function aplicarTema(escuro) {
+    if (escuro) {
+      document.body.classList.add("tema-escuro");
+    } else {
+      document.body.classList.remove("tema-escuro");
+    }
+    avisarAlturaPortal();
+  }
+
+  // Cria os botões do teclado na tela
+  function montarTeclado() {
+    elTeclado.innerHTML = "";
+    ALFABETO.forEach(function (letra) {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "tecla";
+      botao.textContent = letra;
+      botao.dataset.letra = letra;
+      botao.setAttribute("aria-label", "Letra " + letra);
+      botao.addEventListener("click", function () {
+        tentarLetra(letra);
+      });
+      elTeclado.appendChild(botao);
+    });
+  }
+
+  // Atualiza o desenho do bonequinho de palito conforme o número de erros
+  function atualizarBoneco() {
+    for (let i = 1; i <= MAX_ERROS; i++) {
+      const parte = document.getElementById("parte-" + i);
+      if (parte) {
+        if (i <= errosNaRodada) {
+          parte.classList.add("visivel");
+        } else {
+          parte.classList.remove("visivel");
+        }
+      }
+    }
+    const chancesRestantes = MAX_ERROS - errosNaRodada;
+    elTextoChances.textContent = "Chances restantes: " + chancesRestantes;
+  }
+
+  // Mostra as dicas liberadas na rodada atual
+  function atualizarDicas() {
+    const rodadaAtual = RODADAS[indiceRodada];
+    elListaDicas.innerHTML = "";
+
+    for (let i = 0; i < dicasMostradas; i++) {
+      const item = document.createElement("li");
+      item.textContent = rodadaAtual.dicas[i];
+      elListaDicas.appendChild(item);
+    }
+
+    if (dicasMostradas >= rodadaAtual.dicas.length) {
+      elBotaoDica.textContent = "Todas as dicas mostradas (3/3)";
+      elBotaoDica.disabled = true;
+    } else {
+      elBotaoDica.textContent = "Pedir próxima dica (" + dicasMostradas + "/3)";
+      elBotaoDica.disabled = rodadaEncerrada;
+    }
+    avisarAlturaPortal();
+  }
+
+  // Desenha os tracinhos e as letras já descobertas na lousa
+  function atualizarPalavraNaTela() {
+    const palavra = RODADAS[indiceRodada].palavra;
+    elContainerPalavra.innerHTML = "";
+
+    for (let i = 0; i < palavra.length; i++) {
+      const letraOriginal = palavra[i];
+      const letraBase = normalizarLetra(letraOriginal);
+      const espaco = document.createElement("span");
+      espaco.className = "espaco-letra";
+
+      if (letrasTentadas.includes(letraBase) || rodadaEncerrada) {
+        espaco.textContent = letraOriginal;
+      } else {
+        espaco.textContent = "";
+      }
+
+      elContainerPalavra.appendChild(espaco);
     }
   }
 
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
-
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
+  // Verifica se todas as letras da palavra já foram descobertas
+  function venceuPalavra() {
+    const palavra = RODADAS[indiceRodada].palavra;
+    for (let i = 0; i < palavra.length; i++) {
+      const letraBase = normalizarLetra(palavra[i]);
+      if (!letrasTentadas.includes(letraBase)) {
+        return false;
+      }
+    }
+    return true;
   }
 
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
+  // Processa a escolha de uma letra pelo jogador
+  function tentarLetra(letraEscolhida) {
+    if (rodadaEncerrada) return;
+    if (letrasTentadas.includes(letraEscolhida)) return;
 
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
+    letrasTentadas.push(letraEscolhida);
+    const rodadaAtual = RODADAS[indiceRodada];
+    const palavraNormalizada = rodadaAtual.palavra
+      .split("")
+      .map(normalizarLetra);
 
-    if (state.round >= CONFIG.rounds) {
-      finish();
-      return;
+    const botaoTecla = elTeclado.querySelector('[data-letra="' + letraEscolhida + '"]');
+    if (botaoTecla) {
+      botaoTecla.disabled = true;
     }
 
-    spawnTarget();
+    if (palavraNormalizada.includes(letraEscolhida)) {
+      if (botaoTecla) botaoTecla.classList.add("certa");
+      elCaixaFeedback.className = "mensagem-feedback acerto";
+      elCaixaFeedback.textContent = "Boa! A letra '" + letraEscolhida + "' faz parte da palavra.";
+      atualizarPalavraNaTela();
+
+      if (venceuPalavra()) {
+        encerrarRodada(true);
+      }
+    } else {
+      errosNaRodada++;
+      if (botaoTecla) botaoTecla.classList.add("errada");
+      atualizarBoneco();
+      elCaixaFeedback.className = "mensagem-feedback erro";
+      elCaixaFeedback.textContent = "Ops! Não tem a letra '" + letraEscolhida + "'. Uma parte do boneco foi desenhada.";
+
+      if (errosNaRodada >= MAX_ERROS) {
+        encerrarRodada(false);
+      }
+    }
+    avisarAlturaPortal();
   }
 
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
+  // Finaliza a rodada atual (por vitória ou por completar o boneco)
+  function encerrarRodada(acertou) {
+    rodadaEncerrada = true;
+    elBotaoDica.disabled = true;
 
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
+    // Desativa todas as teclas restantes
+    const botoes = elTeclado.querySelectorAll(".tecla");
+    botoes.forEach(function (btn) {
+      btn.disabled = true;
+    });
 
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
+    const rodadaAtual = RODADAS[indiceRodada];
+
+    if (acertou) {
+      moedas += MOEDAS_POR_ACERTO;
+      elTextoMoedas.textContent = "🪙 " + moedas + " moedas";
+      elCaixaFeedback.className = "mensagem-feedback acerto";
+      elCaixaFeedback.textContent =
+        "Parabéns! Você ganhou +" + MOEDAS_POR_ACERTO + " moedas! " + rodadaAtual.explicacao;
+    } else {
+      elCaixaFeedback.className = "mensagem-feedback erro";
+      elCaixaFeedback.textContent =
+        "O bonequinho ficou completo! A palavra era " + rodadaAtual.palavra + ". " + rodadaAtual.explicacao;
+    }
+
+    historicoResultados.push({
+      palavra: rodadaAtual.palavra,
+      acertou: acertou,
+      explicacao: rodadaAtual.explicacao
+    });
+
+    atualizarPalavraNaTela();
+
+    // Prepara o botão para a próxima rodada ou para ver o resultado final
+    if (indiceRodada < RODADAS.length - 1) {
+      elBotaoProxima.textContent = "Próxima rodada ➡️";
+    } else {
+      elBotaoProxima.textContent = "Ver resultado final 🏆";
+    }
+    elBotaoProxima.classList.remove("escondido");
+    avisarAlturaPortal();
+  }
+
+  // Prepara e inicia uma rodada
+  function iniciarRodada() {
+    errosNaRodada = 0;
+    dicasMostradas = 1;
+    letrasTentadas = [];
+    rodadaEncerrada = false;
+
+    elTextoRodada.textContent = "Rodada " + (indiceRodada + 1) + " de " + RODADAS.length;
+    elTextoMoedas.textContent = "🪙 " + moedas + " moedas";
+    elBotaoProxima.classList.add("escondido");
+    elCaixaFeedback.className = "mensagem-feedback";
+    elCaixaFeedback.textContent = "Leia a dica e escolha uma letra no teclado!";
+
+    montarTeclado();
+    atualizarBoneco();
+    atualizarDicas();
+    atualizarPalavraNaTela();
+    avisarAlturaPortal();
+  }
+
+  // Mostra a tela final e envia os pontos para o portal
+  function mostrarTelaFinalDashboard
+Good morning, yasminsarabiadutra-debug!
+￼
+Preview
+Copilot
+￼
+￼
+Ask
+￼
+All repositories
+￼
+￼
+￼
+Chat commands
+￼
+Debug
+￼
+Agent
+￼
+Create issue
+￼
+Write code
+￼
+Git
+Pull requests
+View allpull requests
+￼
+No pull requests found, try a different filter.
+
+() {
+    elTelaJogo.classList.add("escondido");
+    elAreaTeclado.classList.add("escondido");
+    elTelaFinal.classList.remove("escondido");
+
+    const maximoMoedas = RODADAS.length * MOEDAS_POR_ACERTO;
+    const tempoTotalMs = Date.now() - tempoInicio;
+
+    elTextoResumoFinal.textContent =
+      "Você juntou 🪙 " + moedas + " de " + maximoMoedas + " moedas possíveis!";
+
+    elListaRevisao.innerHTML = "<strong>Palavras desta partida:</strong>";
+    historicoResultados.forEach(function (item) {
+      const p = document.createElement("p");
+      const icone = item.acertou ? "✅" : "❌";
+      p.textContent = icone + " " + item.palavra + ": " + item.explicacao;
+      elListaRevisao.appendChild(p);
+    });
+
+    // Comunica o término ao portal
     window.parent.postMessage(
       {
         type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
+        score: moedas,
+        maxScore: maximoMoedas,
+        timeMs: tempoTotalMs,
+        detail: { jogo: "forca-na-lousa" }
       },
       "*"
     );
+
+    avisarAlturaPortal();
   }
 
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
+  // Reinicia o jogo do zero
+  function reiniciarJogo() {
+    indiceRodada = 0;
+    moedas = 0;
+    tempoInicio = Date.now();
+    historicoResultados = [];
 
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
+    elTelaFinal.classList.add("escondido");
+    elTelaJogo.classList.remove("escondido");
+    elAreaTeclado.classList.remove("escondido");
+
+    iniciarRodada();
   }
 
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    }
-  }
-
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
-    }
-
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
-  var lastHeight = 0;
-
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
+  // Eventos dos botões
+  elBotaoDica.addEventListener("click", function () {
+    const totalDicas = RODADAS[indiceRodada].dicas.length;
+    if (dicasMostradas < totalDicas && !rodadaEncerrada) {
+      dicasMostradas++;
+      atualizarDicas();
     }
   });
 
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
+  elBotaoProxima.addEventListener("click", function () {
+    if (indiceRodada < RODADAS.length - 1) {
+      indiceRodada++;
+      iniciarRodada();
+    } else {
+      mostrarTelaFinal();
     }
   });
 
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
-
-  applyTheme(preferredTheme());
-
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
+  elBotaoTema.addEventListener("click", function () {
+    const estaEscuro = document.body.classList.contains("tema-escuro");
+    aplicarTema(!estaEscuro);
   });
 
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
+  elBotaoReiniciar.addEventListener("click", reiniciarJogo);
 
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
+  // Permite jogar também digitando no teclado físico do computador
+  document.addEventListener("keydown", function (evento) {
+    if (rodadaEncerrada) return;
+    const tecla = evento.key.toUpperCase();
+    if (ALFABETO.includes(tecla)) {
+      tentarLetra(tecla);
+    }
+  });
+
+  // Escuta comandos enviados pelo portal (tema e tela cheia)
+  window.addEventListener("message", function (evento) {
+    const dados = evento.data;
+    if (!dados || typeof dados !== "object") return;
+
+    if (dados.type === "vrgame:theme") {
+      const temaEscuro = dados.theme === "dark" || dados.dark === true;
+      aplicarTema(temaEscuro);
+    } else if (dados.type === "vrgame:fullscreen") {
+      const quadro = document.getElementById("app");
+      if (quadro && quadro.requestFullscreen && !document.fullscreenElement) {
+        quadro.requestFullscreen().catch(function () {});
+      }
+    }
+  });
+
+  window.addEventListener("resize", avisarAlturaPortal);
+
+  // Inicia o jogo e avisa ao portal que está pronto
+  iniciarRodada();
+  window.parent.postMessage({ type: "vrgame:ready" }, "*");
 })();
