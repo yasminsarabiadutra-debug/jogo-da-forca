@@ -1,25 +1,25 @@
 /* ==========================================================================
-   FORCA NA LOUSA - Lógica completa do jogo
-   Criado por: Sarabia (9º B) - Disciplina: Português
+   FORCA NA LOUSA - Logica completa do jogo
+   Criado por: Sarabia (9B) - Disciplina: Portugues
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  // Garante um ícone na aba do navegador sem precisar de arquivo externo
+  // Garante um icone na aba do navegador sem precisar de arquivo externo
   const linkIcone = document.createElement("link");
   linkIcone.rel = "icon";
   linkIcone.href = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>";
   document.head.appendChild(linkIcone);
 
-  // Lista das 5 rodadas com dificuldade crescente, 3 dicas e explicação
+  // Lista das 5 rodadas com dificuldade crescente, 3 dicas e explicacao
   const RODADAS = [
     {
       palavra: "EXCEÇÃO",
       dicas: [
         "Aquilo que foge à regra geral.",
         "Começa com EX e tem o som de S escrito com Ç.",
-        "Exemplo: 'Hoje abriremos uma _____ e você pode ir.'"
+        "Exemplo: Hoje abriremos uma _____ e você pode ir."
       ],
       explicacao: "EXCEÇÃO se escreve com X na primeira sílaba e Ç antes do ÃO. É o contrário de regra."
     },
@@ -42,13 +42,13 @@
       explicacao: "RESILIÊNCIA é a força para superar problemas e se adaptar às mudanças."
     },
     {
-      palavra: "PROCASTINAR",
+      palavra: "PROCRASTINAR",
       dicas: [
         "Deixar para fazer depois o que você deveria fazer agora.",
         "Sinônimo de adiar, enrolar ou empurrar com a barriga.",
         "Verbo terminado em -AR que começa com PRO."
       ],
-      explicacao: "PROCASTINAR (ou procrastinar) significa adiar tarefas importantes para outro momento."
+      explicacao: "PROCRASTINAR significa adiar tarefas importantes para outro momento."
     },
     {
       palavra: "IDIOSSINCRASIA",
@@ -68,7 +68,7 @@
     "U", "V", "W", "X", "Y", "Z", "Ç"
   ];
 
-  // Variáveis de estado do jogo
+  // Variaveis de estado do jogo
   let indiceRodada = 0;
   let moedas = 0;
   let errosNaRodada = 0;
@@ -81,7 +81,7 @@
   const MAX_ERROS = 6;
   const MOEDAS_POR_ACERTO = 20;
 
-  // Referências aos elementos da tela (HTML)
+  // Referencias aos elementos da tela (HTML)
   const elTextoRodada = document.getElementById("texto-rodada");
   const elTextoMoedas = document.getElementById("texto-moedas");
   const elTextoChances = document.getElementById("texto-chances");
@@ -99,7 +99,7 @@
   const elBotaoTema = document.getElementById("botao-tema");
   const elBotaoReiniciar = document.getElementById("botao-reiniciar");
 
-  // Função auxiliar para remover acentos (mas manter o Ç diferente do C)
+  // Funcao auxiliar para remover acentos (mas manter o Ç diferente do C)
   function normalizarLetra(letra) {
     const mapaAcentos = {
       "Á": "A", "À": "A", "Â": "A", "Ã": "A",
@@ -111,7 +111,7 @@
     return mapaAcentos[letra] || letra;
   }
 
-  // Envia a altura atual da página para o portal
+  // Envia a altura atual da pagina para o portal
   function avisarAlturaPortal() {
     const altura = document.documentElement.scrollHeight;
     window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
@@ -127,7 +127,7 @@
     avisarAlturaPortal();
   }
 
-  // Cria os botões do teclado na tela
+  // Cria os botoes do teclado na tela
   function montarTeclado() {
     elTeclado.innerHTML = "";
     ALFABETO.forEach(function (letra) {
@@ -144,7 +144,7 @@
     });
   }
 
-  // Atualiza o desenho do bonequinho de palito conforme o número de erros
+  // Atualiza o desenho do bonequinho de palito conforme o numero de erros
   function atualizarBoneco() {
     for (let i = 1; i <= MAX_ERROS; i++) {
       const parte = document.getElementById("parte-" + i);
@@ -181,7 +181,7 @@
     avisarAlturaPortal();
   }
 
-  // Desenha os tracinhos e as letras já descobertas na lousa
+  // Desenha os tracinhos e as letras ja descobertas na lousa
   function atualizarPalavraNaTela() {
     const palavra = RODADAS[indiceRodada].palavra;
     elContainerPalavra.innerHTML = "";
@@ -202,7 +202,7 @@
     }
   }
 
-  // Verifica se todas as letras da palavra já foram descobertas
+  // Verifica se todas as letras da palavra ja foram descobertas
   function venceuPalavra() {
     const palavra = RODADAS[indiceRodada].palavra;
     for (let i = 0; i < palavra.length; i++) {
@@ -233,7 +233,7 @@
     if (palavraNormalizada.includes(letraEscolhida)) {
       if (botaoTecla) botaoTecla.classList.add("certa");
       elCaixaFeedback.className = "mensagem-feedback acerto";
-      elCaixaFeedback.textContent = "Boa! A letra '" + letraEscolhida + "' faz parte da palavra.";
+      elCaixaFeedback.textContent = "Muito bem! A letra " + letraEscolhida + " faz parte da palavra.";
       atualizarPalavraNaTela();
 
       if (venceuPalavra()) {
@@ -244,7 +244,7 @@
       if (botaoTecla) botaoTecla.classList.add("errada");
       atualizarBoneco();
       elCaixaFeedback.className = "mensagem-feedback erro";
-      elCaixaFeedback.textContent = "Ops! Não tem a letra '" + letraEscolhida + "'. Uma parte do boneco foi desenhada.";
+      elCaixaFeedback.textContent = "Ops! Não tem a letra " + letraEscolhida + ". Uma parte do boneco foi desenhada.";
 
       if (errosNaRodada >= MAX_ERROS) {
         encerrarRodada(false);
@@ -253,7 +253,7 @@
     avisarAlturaPortal();
   }
 
-  // Finaliza a rodada atual (por vitória ou por completar o boneco)
+  // Finaliza a rodada atual (por vitoria ou por completar o boneco)
   function encerrarRodada(acertou) {
     rodadaEncerrada = true;
     elBotaoDica.disabled = true;
@@ -286,7 +286,7 @@
 
     atualizarPalavraNaTela();
 
-    // Prepara o botão para a próxima rodada ou para ver o resultado final
+    // Prepara o botao para a proxima rodada ou para ver o resultado final
     if (indiceRodada < RODADAS.length - 1) {
       elBotaoProxima.textContent = "Próxima rodada ➡️";
     } else {
@@ -317,36 +317,7 @@
   }
 
   // Mostra a tela final e envia os pontos para o portal
-  function mostrarTelaFinalDashboard
-Good morning, yasminsarabiadutra-debug!
-￼
-Preview
-Copilot
-￼
-￼
-Ask
-￼
-All repositories
-￼
-￼
-￼
-Chat commands
-￼
-Debug
-￼
-Agent
-￼
-Create issue
-￼
-Write code
-￼
-Git
-Pull requests
-View allpull requests
-￼
-No pull requests found, try a different filter.
-
-() {
+  function mostrarTelaFinal() {
     elTelaJogo.classList.add("escondido");
     elAreaTeclado.classList.add("escondido");
     elTelaFinal.classList.remove("escondido");
@@ -365,7 +336,7 @@ No pull requests found, try a different filter.
       elListaRevisao.appendChild(p);
     });
 
-    // Comunica o término ao portal
+    // Comunica o termino ao portal
     window.parent.postMessage(
       {
         type: "vrgame:finish",
@@ -394,7 +365,7 @@ No pull requests found, try a different filter.
     iniciarRodada();
   }
 
-  // Eventos dos botões
+  // Eventos dos botoes
   elBotaoDica.addEventListener("click", function () {
     const totalDicas = RODADAS[indiceRodada].dicas.length;
     if (dicasMostradas < totalDicas && !rodadaEncerrada) {
@@ -419,7 +390,7 @@ No pull requests found, try a different filter.
 
   elBotaoReiniciar.addEventListener("click", reiniciarJogo);
 
-  // Permite jogar também digitando no teclado físico do computador
+  // Permite jogar tambem digitando no teclado fisico do computador
   document.addEventListener("keydown", function (evento) {
     if (rodadaEncerrada) return;
     const tecla = evento.key.toUpperCase();
@@ -446,7 +417,7 @@ No pull requests found, try a different filter.
 
   window.addEventListener("resize", avisarAlturaPortal);
 
-  // Inicia o jogo e avisa ao portal que está pronto
+  // Inicia o jogo e avisa ao portal que esta pronto
   iniciarRodada();
   window.parent.postMessage({ type: "vrgame:ready" }, "*");
 })();
